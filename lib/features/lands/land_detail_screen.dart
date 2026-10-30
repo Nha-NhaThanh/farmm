@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/api_client.dart';
+import '../logs/land_logs_screen.dart';
 import 'land_form_screen.dart';
 import 'land_model.dart';
 import 'land_repository.dart';
@@ -27,61 +28,28 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
     }
   }
 
-
   Future<void> _delete(Land land) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (_) => AlertDialog(
         title: const Text('Delete land?'),
-        content: Text(
-          '"${land.name}" and all of its activity logs '
-              'will be permanently deleted.',
-        ),
+        content: Text('"${land.name}" and all of its activity logs will be permanently deleted.'),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
         ],
       ),
     );
-
-    if (ok != true || !mounted) return;
-
+    if (ok != true) return;
     try {
       await _repo.delete(land.id);
-
-      if (!mounted) return;
-
-      Navigator.pop(context, true);
+      if (mounted) Navigator.pop(context, true);
     } on ApiException catch (e) {
-      if (!mounted) return;
-
-      // If the server confirms this land no longer exists,
-      // return to the list so it can reload from the server.
-      if (e.statusCode == 404) {
-        Navigator.pop(context, true);
-        return;
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
       }
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message)),
-      );
-    } catch (e, st) {
-      debugPrint('Delete land failed: $e\n$st');
-
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to delete land: $e')),
-      );
     }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -100,9 +68,9 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
               actions: land == null
                   ? null
                   : [
-                      IconButton(icon: const Icon(Icons.edit), onPressed: () => _edit(land)),
-                      IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => _delete(land)),
-                    ],
+                IconButton(icon: const Icon(Icons.edit), onPressed: () => _edit(land)),
+                IconButton(icon: const Icon(Icons.delete_outline), onPressed: () => _delete(land)),
+              ],
             ),
             body: () {
               if (snap.connectionState != ConnectionState.done) {
@@ -117,11 +85,16 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
                 _row('Status', land.status),
                 _row('Notes', land.notes),
                 const SizedBox(height: 24),
-                const Card(
+                Card(
                   child: ListTile(
-                    leading: Icon(Icons.event_note),
-                    title: Text('Activity logs'),
-                    subtitle: Text('Planting, weeding, harvest... coming in the next step.'),
+                    leading: const Icon(Icons.event_note),
+                    title: const Text('Activity logs'),
+                    subtitle: const Text('Planting, weeding, harvest and more'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => LandLogsScreen(land: land)),
+                    ),
                   ),
                 ),
               ]);
@@ -133,10 +106,10 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
   }
 
   Widget _row(String label, String? value) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(width: 90, child: Text(label, style: const TextStyle(color: Colors.grey))),
-          Expanded(child: Text(value == null || value.isEmpty ? '-' : value)),
-        ]),
-      );
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      SizedBox(width: 90, child: Text(label, style: const TextStyle(color: Colors.grey))),
+      Expanded(child: Text(value == null || value.isEmpty ? '-' : value)),
+    ]),
+  );
 }
