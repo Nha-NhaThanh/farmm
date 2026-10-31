@@ -100,7 +100,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       });
       if (!mounted) return;
       setState(() => _apply(updated));
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Profile saved')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã lưu thông tin hồ sơ')));
     } on ApiException catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
@@ -114,10 +114,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My profile'),
+        title: const Text('Hồ sơ cá nhân'),
         actions: [
           IconButton(
-            tooltip: 'Log out',
+            tooltip: 'Đăng xuất',
             icon: const Icon(Icons.logout),
             onPressed: widget.onLogout,
           ),
@@ -130,13 +130,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     Text(_loadError!),
                     const SizedBox(height: 12),
-                    FilledButton(onPressed: _load, child: const Text('Retry')),
+                    FilledButton(onPressed: _load, child: const Text('Thử lại')),
                   ]),
                 )
               : Form(
                   key: _formKey,
                   child: ListView(padding: const EdgeInsets.all(16), children: [
-                    Text('Username: ${_profile!.username}',
+                    Text('Tên đăng nhập: ${_profile!.username}',
                         style: Theme.of(context).textTheme.bodyMedium),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -158,14 +158,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                     const SizedBox(height: 12),
+
                     DropdownButtonFormField<String>(
                       value: _gender,
-                      decoration: const InputDecoration(labelText: 'Giới tính'),
-                      items: _genders
-                          .map((g) => DropdownMenuItem(value: g, child: Text(g)))
-                          .toList(),
+                      decoration: const InputDecoration(
+                        labelText: 'Giới tính',
+                      ),
+                      items: _genders.map((g) {
+                        final genderLabel = {
+                          'male': 'Nam',
+                          'female': 'Nữ',
+                          'other': 'Khác',
+                        };
+
+                        return DropdownMenuItem<String>(
+                          value: g,
+                          child: Text(genderLabel[g]!),
+                        );
+                      }).toList(),
                       onChanged: (v) => setState(() => _gender = v),
                     ),
+
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _phone,

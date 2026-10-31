@@ -94,7 +94,7 @@ class _LandListScreenState extends State<LandListScreen> {
               itemBuilder: (_, i) {
                 final l = lands[i];
                 return ListTile(
-                  leading: const CircleAvatar(child: Icon(Icons.landscape)),
+                  leading: const CircleAvatar(child: Icon(Icons.grass)),
                   title: Text(l.name),
                   subtitle: Text([
                     if (l.cropType != null && l.cropType!.isNotEmpty) l.cropType!,

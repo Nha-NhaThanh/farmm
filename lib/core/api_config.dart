@@ -3,7 +3,7 @@
 /// Physical phone    -> your PC's LAN IP, e.g. http://192.168.1.10/farm_api/public
 class ApiConfig {
   static const String host = 'http://10.0.2.2/farm_api/public';
-  //static const String host = 'http://127.0.0.1/farm_api/public';
+  //static const String host = 'http://192.168.1.4/farm_api/public';
   static const String authUrl = '$host/api.php'; // your existing login/register endpoint
   static const String apiBase = '$host/v1'; // data API
 }
