@@ -61,7 +61,7 @@ class _LandLogsScreenState extends State<LandLogsScreen> {
         child: ListView(
           shrinkWrap: true,
           children: [
-            const ListTile(title: Text('Add a log', style: TextStyle(fontWeight: FontWeight.bold))),
+            const ListTile(title: Text('Thêm nhật ký', style: TextStyle(fontWeight: FontWeight.bold))),
             for (final t in _types)
               ListTile(
                 leading: Icon(t.iconData),
@@ -82,7 +82,7 @@ class _LandLogsScreenState extends State<LandLogsScreen> {
     for (final f in type.fields) {
       final v = log.data[f.key];
       if (v == null || v.toString().isEmpty) continue;
-      final shown = v is bool ? (v ? 'Yes' : 'No') : v.toString();
+      final shown = v is bool ? (v ? 'Có' : 'Không') : v.toString();
       parts.add('${f.label}: $shown${f.unit != null ? ' ${f.unit}' : ''}');
       if (parts.length == 3) break;
     }
@@ -92,13 +92,13 @@ class _LandLogsScreenState extends State<LandLogsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Logs: ${widget.land.name}')),
+      appBar: AppBar(title: Text('Nhật ký: ${widget.land.name}')),
       floatingActionButton: _types.isEmpty
           ? null
           : FloatingActionButton.extended(
               onPressed: _chooseTypeAndAdd,
               icon: const Icon(Icons.add),
-              label: const Text('Add log'),
+              label: const Text('Thêm nhật ký'),
             ),
       body: Column(children: [
         if (_types.isNotEmpty)
@@ -111,7 +111,7 @@ class _LandLogsScreenState extends State<LandLogsScreen> {
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
-                    label: const Text('All'),
+                    label: const Text('Tất cả'),
                     selected: _filter == null,
                     onSelected: (_) {
                       _filter = null;
@@ -147,12 +147,12 @@ class _LandLogsScreenState extends State<LandLogsScreen> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(_error!),
           const SizedBox(height: 12),
-          FilledButton(onPressed: _load, child: const Text('Retry')),
+          FilledButton(onPressed: _load, child: const Text('Thử lại')),
         ]),
       );
     }
     if (_logs.isEmpty) {
-      return const Center(child: Text('No logs yet.\nTap "Add log" to record an activity.', textAlign: TextAlign.center));
+      return const Center(child: Text('Chưa có nhật ký nào.\nNhấn "Thêm nhật ký" để tạo thêm hoạt động.', textAlign: TextAlign.center));
     }
     return RefreshIndicator(
       onRefresh: _load,

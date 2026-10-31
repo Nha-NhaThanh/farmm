@@ -19,6 +19,20 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
   late Future<Land> _future = _repo.get(widget.landId);
   bool _changed = false; // tells the list screen to refresh
 
+  String _statusLabel(String status) {
+    switch (status) {
+      case 'active':
+        return 'Đang hoạt động';
+      case 'fallow':
+        return 'Để đất nghỉ';
+      case 'archived':
+        return 'Đã lưu trữ';
+      default:
+        return status;
+    }
+  }
+
+
   Future<void> _edit(Land land) async {
     final saved = await Navigator.push<bool>(
         context, MaterialPageRoute(builder: (_) => LandFormScreen(land: land)));
@@ -32,11 +46,11 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Delete land?'),
-        content: Text('"${land.name}" and all of its activity logs will be permanently deleted.'),
+        title: const Text('Xóa mảnh đất này?'),
+        content: Text('"${land.name}" và tất cả dữ liệu sẽ xóa vĩnh viễn.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Hủy')),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Xóa')),
         ],
       ),
     );
@@ -64,7 +78,7 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
           final land = snap.data;
           return Scaffold(
             appBar: AppBar(
-              title: Text(land?.name ?? 'Land'),
+              title: Text(land?.name ?? 'Mảnh đất'),
               actions: land == null
                   ? null
                   : [
@@ -78,18 +92,18 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
               }
               if (snap.hasError) return Center(child: Text('${snap.error}'));
               return ListView(padding: const EdgeInsets.all(16), children: [
-                _row('Crop', land!.cropType),
-                _row('Area', land.areaLabel),
-                _row('Soil', land.soilType),
-                _row('Location', land.locationNote),
-                _row('Status', land.status),
-                _row('Notes', land.notes),
+                _row('Mảnh đất', land!.cropType),
+                _row('Diện tích', land.areaLabel),
+                _row('Loại đất', land.soilType),
+                _row('Địa chỉ', land.locationNote),
+                _row('Tình trạng', _statusLabel(land.status)),
+                _row('Ghi chú', land.notes),
                 const SizedBox(height: 24),
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.event_note),
-                    title: const Text('Activity logs'),
-                    subtitle: const Text('Planting, weeding, harvest and more'),
+                    title: const Text('Nhật ký canh tác'),
+                    subtitle: const Text('Gieo trồng, thu hoạch,...'),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => Navigator.push(
                       context,

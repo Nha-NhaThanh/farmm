@@ -60,7 +60,7 @@ class _LogFormScreenState extends State<LogFormScreen> {
         _transcript = r.transcript;
       });
     } catch (e) {
-      _snack('Voice input failed: $e');
+      _snack('Lưu giọng nói thất bại: $e');
     }
   }
 
@@ -88,8 +88,8 @@ class _LogFormScreenState extends State<LogFormScreen> {
       form.setServerErrors(e.fieldErrors);
       _snack(e.message);
     } catch (e, st) {
-      debugPrint('Save log failed: $e\n$st');
-      _snack('Error: $e');
+      debugPrint('Lưu thất bại: $e\n$st');
+      _snack('Lỗi: $e');
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -99,8 +99,8 @@ class _LogFormScreenState extends State<LogFormScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Delete this log?'),
-        content: const Text('This cannot be undone.'),
+        title: const Text('Xóa nhật ký này?'),
+        content: const Text('Hành động không thể khôi phục.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
           FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
@@ -120,7 +120,7 @@ class _LogFormScreenState extends State<LogFormScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('${_isEdit ? 'Edit' : 'New'}: ${widget.type.name}'),
+        title: Text('${_isEdit ? 'Chỉnh sửa' : 'Thêm mới'}: ${widget.type.name}'),
         actions: [
           if (_isEdit)
             IconButton(icon: const Icon(Icons.delete_outline), onPressed: _delete),
@@ -133,7 +133,7 @@ class _LogFormScreenState extends State<LogFormScreen> {
             OutlinedButton.icon(
               onPressed: _fillByVoice,
               icon: const Icon(Icons.mic),
-              label: const Text('Fill by voice'),
+              label: const Text('Điền bằng giọng nói'),
             ),
             const SizedBox(height: 12),
           ],
@@ -141,7 +141,7 @@ class _LogFormScreenState extends State<LogFormScreen> {
             onTap: _pickDate,
             child: InputDecorator(
               decoration: const InputDecoration(
-                labelText: 'Date *',
+                labelText: 'Ngày *',
                 suffixIcon: Icon(Icons.calendar_today),
               ),
               child: Text(_date),
@@ -158,7 +158,7 @@ class _LogFormScreenState extends State<LogFormScreen> {
             onPressed: _saving ? null : _save,
             child: _saving
                 ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Text('Save'),
+                : const Text('Lưu dữ liệu'),
           ),
         ],
       ),

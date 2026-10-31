@@ -14,7 +14,7 @@ class LandFormScreen extends StatefulWidget {
 }
 
 class _LandFormScreenState extends State<LandFormScreen> {
-  static const _units = ['ha', 'm2', 'acre'];
+  static const _units = ['ha', 'm2'];
   static const _statuses = ['active', 'fallow', 'archived'];
 
   final _formKey = GlobalKey<FormState>();
@@ -64,7 +64,7 @@ class _LandFormScreenState extends State<LandFormScreen> {
     if (areaValue == null || areaValue < 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please enter a valid area'),
+          content: Text('Vui lòng nhập diện tích hợp lệ'),
         ),
       );
       return;
@@ -104,13 +104,13 @@ class _LandFormScreenState extends State<LandFormScreen> {
         SnackBar(content: Text(e.message)),
       );
     } catch (e, st) {
-      debugPrint('Save land failed: $e\n$st');
+      debugPrint('Lưu dữ liệu thất bại: $e\n$st');
 
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to save land: $e'),
+          content: Text('Không thể lưu mảnh đất: $e'),
           duration: const Duration(seconds: 6),
         ),
       );
@@ -125,7 +125,7 @@ class _LandFormScreenState extends State<LandFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_isEdit ? 'Edit land' : 'New land')),
+      appBar: AppBar(title: Text(_isEdit ? 'Chỉnh sửa' : 'Mảnh đất mới')),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -133,16 +133,16 @@ class _LandFormScreenState extends State<LandFormScreen> {
           children: [
             TextFormField(
               controller: _name,
-              decoration: const InputDecoration(labelText: 'Plot name *'),
+              decoration: const InputDecoration(labelText: 'Tên mảnh đất *'),
               validator: (v) {
-                if (v == null || v.trim().isEmpty) return 'Please enter a name';
+                if (v == null || v.trim().isEmpty) return 'Vui lòng nhập tên mảnh đất';
                 return _serverErrors['name'];
               },
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _crop,
-              decoration: const InputDecoration(labelText: 'Crop type'),
+              decoration: const InputDecoration(labelText: 'Loại cây trồng'),
             ),
             const SizedBox(height: 12),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -151,16 +151,16 @@ class _LandFormScreenState extends State<LandFormScreen> {
                 child: TextFormField(
                   controller: _area,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Area'),
+                  decoration: const InputDecoration(labelText: 'Diện tích'),
                   validator: (v) {
                     if (v == null || v.trim().isEmpty) {
-                      return 'Please enter area';
+                      return 'Vui lòng nhập diện tích';
                     }
 
                     final n = double.tryParse(v.trim());
 
                     if (n == null || n < 0) {
-                      return 'Enter a valid number';
+                      return 'Diện tích phải là số';
                     }
 
                     return _serverErrors['area'];
@@ -171,7 +171,7 @@ class _LandFormScreenState extends State<LandFormScreen> {
               Expanded(
                 child: DropdownButtonFormField<String>(
                   value: _unit,
-                  decoration: const InputDecoration(labelText: 'Unit'),
+                  decoration: const InputDecoration(labelText: 'Đơn vị tính'),
                   items: _units.map((u) => DropdownMenuItem(value: u, child: Text(u))).toList(),
                   onChanged: (v) => setState(() => _unit = v!),
                 ),
@@ -180,32 +180,44 @@ class _LandFormScreenState extends State<LandFormScreen> {
             const SizedBox(height: 12),
             TextFormField(
               controller: _soil,
-              decoration: const InputDecoration(labelText: 'Soil type'),
+              decoration: const InputDecoration(labelText: 'Loại đất'),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _location,
-              decoration: const InputDecoration(labelText: 'Location / address note'),
+              decoration: const InputDecoration(labelText: 'Địa chỉ'),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               value: _status,
-              decoration: const InputDecoration(labelText: 'Status'),
-              items: _statuses.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+              decoration: const InputDecoration(labelText: 'Tình trạng'),
+              //items: _statuses.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+              items: _statuses.map((s) {
+                final labels = {
+                  'active': 'Đang hoạt động',
+                  'fallow': 'Để bỏ hoang',
+                  'archived': 'Đã lưu trữ',
+                };
+
+                return DropdownMenuItem(
+                  value: s,
+                  child: Text(labels[s] ?? s),
+                );
+              }).toList(),
               onChanged: (v) => setState(() => _status = v!),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _notes,
               maxLines: 3,
-              decoration: const InputDecoration(labelText: 'Notes'),
+              decoration: const InputDecoration(labelText: 'Ghi chú'),
             ),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: _saving ? null : _save,
               child: _saving
                   ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Text('Save'),
+                  : const Text('Lưu dữ liệu'),
             ),
           ],
         ),

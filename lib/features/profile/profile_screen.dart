@@ -141,26 +141,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _fullName,
-                      decoration: const InputDecoration(labelText: 'Full name *'),
+                      decoration: const InputDecoration(labelText: 'Họ và tên *'),
                       validator: (v) =>
-                          (v == null || v.trim().isEmpty) ? 'Please enter your name' : null,
+                          (v == null || v.trim().isEmpty) ? 'Vui lòng nhập đầy đủ tên' : null,
                     ),
                     const SizedBox(height: 12),
                     InkWell(
                       onTap: _pickDob,
                       child: InputDecorator(
                         decoration: InputDecoration(
-                          labelText: 'Date of birth',
+                          labelText: 'Ngày sinh',
                           suffixIcon: const Icon(Icons.calendar_today),
-                          helperText: _profile!.age != null ? 'Age: ${_profile!.age}' : null,
+                          helperText: _profile!.age != null ? 'Tuổi: ${_profile!.age}' : null,
                         ),
-                        child: Text(_dob ?? 'Not set'),
+                        child: Text(_dob ?? 'Chưa thiết lập'),
                       ),
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       value: _gender,
-                      decoration: const InputDecoration(labelText: 'Gender'),
+                      decoration: const InputDecoration(labelText: 'Giới tính'),
                       items: _genders
                           .map((g) => DropdownMenuItem(value: g, child: Text(g)))
                           .toList(),
@@ -170,27 +170,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     TextFormField(
                       controller: _phone,
                       keyboardType: TextInputType.phone,
-                      decoration: const InputDecoration(labelText: 'Phone'),
+                      decoration: const InputDecoration(labelText: 'Số điện thoại'),
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _address,
-                      decoration: const InputDecoration(labelText: 'Address'),
+                      decoration: const InputDecoration(labelText: 'Địa chỉ'),
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _district,
-                      decoration: const InputDecoration(labelText: 'District'),
+                      decoration: const InputDecoration(labelText: 'Quận'),
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _province,
-                      decoration: const InputDecoration(labelText: 'Province / City'),
+                      decoration: const InputDecoration(labelText: 'Tỉnh / Thành phố'),
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _country,
-                      decoration: const InputDecoration(labelText: 'Country'),
+                      decoration: const InputDecoration(labelText: 'Quốc gia'),
                     ),
                     const SizedBox(height: 24),
                     FilledButton(
@@ -198,7 +198,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: _saving
                           ? const SizedBox(
                               height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Text('Save'),
+                          : const Text('Lưu dữ liệu'),
                     ),
                   ]),
                 ),

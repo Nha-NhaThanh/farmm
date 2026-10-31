@@ -52,11 +52,11 @@ class _LandListScreenState extends State<LandListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('My lands')),
+      appBar: AppBar(title: const Text('Farmm')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _open(const LandFormScreen()),
         icon: const Icon(Icons.add),
-        label: const Text('Add land'),
+        label: const Text('Thêm mới'),
       ),
       body: FutureBuilder<List<Land>>(
         future: _future,
@@ -71,7 +71,7 @@ class _LandListScreenState extends State<LandListScreen> {
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Text('${snap.error}', textAlign: TextAlign.center),
                   const SizedBox(height: 12),
-                  FilledButton(onPressed: _reload, child: const Text('Retry')),
+                  FilledButton(onPressed: _reload, child: const Text('Tải lại')),
                 ]),
               ),
             );
@@ -79,7 +79,7 @@ class _LandListScreenState extends State<LandListScreen> {
           final lands = snap.data!;
           if (lands.isEmpty) {
             return const Center(
-                child: Text('No lands yet.\nTap "Add land" to create your first plot.',
+                child: Text('Chưa có mảnh đất nào.\nNhấn Thêm mới để tạo mảnh đất',
                     textAlign: TextAlign.center));
           }
           return RefreshIndicator(
