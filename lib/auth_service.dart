@@ -1,10 +1,11 @@
 
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:flutter/foundation.dart';
 
 
-const String baseUrl = 'http://10.0.2.2/farm_api/public/api.php';
-//const String baseUrl = 'http://192.168.1.4/farm_api/public/api.php';
+//const String baseUrl = 'http://10.0.2.2/farm_api/public/api.php';
+const String baseUrl = 'http://192.168.1.6/farm_api/public/api.php';
 
 class AuthService {
   static Future<Map<String, dynamic>> send({
@@ -23,6 +24,8 @@ class AuthService {
         if (fullName != null) 'full_name': fullName,
       }),
     );
+    debugPrint('Auth API Status: ${response.statusCode}');
+    debugPrint('Auth API Body: ${response.body}');
 
     final result = jsonDecode(response.body) as Map<String, dynamic>;
 

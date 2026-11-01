@@ -112,6 +112,15 @@ class SluClient {
         if (['true', 'yes', '1'].contains(s.toLowerCase())) return true;
         if (['false', 'no', '0'].contains(s.toLowerCase())) return false;
         return null;
+      case 'multiselect':
+        final list = v is List ? v : [v];
+        final out = <String>[];
+        for (final item in list) {
+          for (final o in f.options ?? const <String>[]) {
+            if (o.toLowerCase() == item.toString().trim().toLowerCase()) out.add(o);
+          }
+        }
+        return out.isEmpty ? null : out;
       case 'date':
         return RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(s) ? s : null;
       default:

@@ -8,19 +8,17 @@ class LogRepository {
   Future<List<LogType>> types({bool refresh = false}) async {
     if (!refresh && _typesCache != null) return _typesCache!;
     final res = await _api.get('/log-types') as Map<String, dynamic>;
-    return _typesCache = (res['data'] as List)
-        .map((e) => LogType.fromJson(e as Map<String, dynamic>))
-        .toList();
+    return _typesCache = (res['data'] as List).map((e) => LogType.fromJson(e as Map<String, dynamic>)).toList();
   }
 
-  Future<List<ActivityLog>> list(int landId, {String? typeCode}) async {
+  /// Logs of one garden. Pass [year] to get that year only.
+  Future<List<ActivityLog>> list(int landId, {int? year, String? typeCode}) async {
     final res = await _api.get('/lands/$landId/logs', query: {
       'limit': '100',
+      if (year != null) 'year': '$year',
       if (typeCode != null) 'type': typeCode,
     }) as Map<String, dynamic>;
-    return (res['data'] as List)
-        .map((e) => ActivityLog.fromJson(e as Map<String, dynamic>))
-        .toList();
+    return (res['data'] as List).map((e) => ActivityLog.fromJson(e as Map<String, dynamic>)).toList();
   }
 
   Future<ActivityLog> create(int landId, Map<String, dynamic> body) async =>
@@ -30,4 +28,10 @@ class LogRepository {
       ActivityLog.fromJson(await _api.put('/logs/$logId', body) as Map<String, dynamic>);
 
   Future<void> delete(int logId) => _api.delete('/logs/$logId');
+
+  Future<Attachment> uploadPhoto(int logId, String filePath, {String? caption}) async =>
+      Attachment.fromJson(await _api.upload('/logs/$logId/attachments', filePath,
+          fields: {if (caption != null) 'caption': caption}) as Map<String, dynamic>);
+
+  Future<void> deletePhoto(int attachmentId) => _api.delete('/attachments/$attachmentId');
 }

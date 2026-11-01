@@ -4,9 +4,11 @@ double? _toDouble(dynamic v) => v == null ? null : double.tryParse(v.toString())
 class Land {
   final int id;
   final String name;
+  final String cropCategory; // short_cycle | perennial_tree
   final String? cropType;
   final double? area;
   final String areaUnit;
+  final int? treeCount;
   final String? soilType;
   final String? locationNote;
   final String status;
@@ -15,9 +17,11 @@ class Land {
   const Land({
     required this.id,
     required this.name,
+    this.cropCategory = 'short_cycle',
     this.cropType,
     this.area,
     this.areaUnit = 'ha',
+    this.treeCount,
     this.soilType,
     this.locationNote,
     this.status = 'active',
@@ -27,14 +31,19 @@ class Land {
   factory Land.fromJson(Map<String, dynamic> j) => Land(
         id: _toInt(j['id']),
         name: j['name'] as String,
+        cropCategory: (j['crop_category'] ?? 'short_cycle') as String,
         cropType: j['crop_type'] as String?,
         area: _toDouble(j['area']),
         areaUnit: (j['area_unit'] ?? 'ha') as String,
+        treeCount: j['tree_count'] == null ? null : int.tryParse(j['tree_count'].toString()),
         soilType: j['soil_type'] as String?,
         locationNote: j['location_note'] as String?,
         status: (j['status'] ?? 'active') as String,
         notes: j['notes'] as String?,
       );
+
+  bool get isPerennial => cropCategory == 'perennial_tree';
+  String get categoryLabel => isPerennial ? 'Perennial fruit trees' : 'Short-cycle crops';
 
   String get areaLabel {
     final a = area;

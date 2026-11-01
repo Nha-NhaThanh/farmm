@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../core/format.dart';
 import 'log_models.dart';
 
-/// Builds a form from field definitions. Works for any log type, now or in the future.
-/// Use a GlobalKey<DynamicLogFormState> to call validate(), collect(), setValues().
+/// Builds the specialized part of a log form from field definitions (table log_fields).
+/// Use a GlobalKey<DynamicLogFormState> to call validate(), collect(), setValues(), setServerErrors().
 class DynamicLogForm extends StatefulWidget {
   final List<LogField> fields;
   final Map<String, dynamic> initial;
@@ -17,7 +18,7 @@ class DynamicLogForm extends StatefulWidget {
 class DynamicLogFormState extends State<DynamicLogForm> {
   final _formKey = GlobalKey<FormState>();
   final Map<String, TextEditingController> _ctrl = {};
-  final Map<String, dynamic> _val = {}; // select / date / boolean values
+  final Map<String, dynamic> _val = {}; // select / date / boolean / multiselect values
   Map<String, String> _serverErrors = {};
 
   bool _isTextual(LogField f) => f.type == 'text' || f.type == 'textarea' || f.type == 'number';
@@ -29,6 +30,8 @@ class DynamicLogFormState extends State<DynamicLogForm> {
       final init = widget.initial[f.key];
       if (_isTextual(f)) {
         _ctrl[f.key] = TextEditingController(text: init?.toString() ?? '');
+      } else if (f.type == 'multiselect') {
+        _val[f.key] = init is List ? init.map((e) => e.toString()).toList() : <String>[];
       } else {
         _val[f.key] = init;
       }
@@ -49,22 +52,30 @@ class DynamicLogFormState extends State<DynamicLogForm> {
     return _formKey.currentState?.validate() ?? false;
   }
 
-  /// Show errors returned by the server next to the matching fields.
+  /// Show server errors (keys like "data.method") next to the matching fields.
   void setServerErrors(Map<String, String> errors) {
-    setState(() => _serverErrors = errors);
+    final mapped = <String, String>{};
+    errors.forEach((k, v) {
+      if (k.startsWith('data.')) mapped[k.substring(5)] = v;
+    });
+    if (mapped.isEmpty) return;
+    setState(() => _serverErrors = mapped);
     WidgetsBinding.instance.addPostFrameCallback((_) => _formKey.currentState?.validate());
   }
 
-  /// The {field_key: value} map that is sent to the API.
+  /// The {field_key: value} map sent to the API.
   Map<String, dynamic> collect() {
     final out = <String, dynamic>{};
     for (final f in widget.fields) {
       if (_isTextual(f)) {
         final t = _ctrl[f.key]!.text.trim();
         if (t.isEmpty) continue;
-        out[f.key] = f.type == 'number' ? (num.tryParse(t) ?? t) : t;
+        out[f.key] = f.type == 'number' ? (Format.parse(t) ?? t) : t;
       } else if (f.type == 'boolean') {
         out[f.key] = _val[f.key] == true;
+      } else if (f.type == 'multiselect') {
+        final l = _val[f.key] as List<String>;
+        if (l.isNotEmpty) out[f.key] = List<String>.from(l);
       } else if (_val[f.key] != null && '${_val[f.key]}'.isNotEmpty) {
         out[f.key] = _val[f.key];
       }
@@ -72,7 +83,7 @@ class DynamicLogFormState extends State<DynamicLogForm> {
     return out;
   }
 
-  /// Pre-fill fields (used by future voice input).
+  /// Pre-fill fields (used by voice input).
   void setValues(Map<String, dynamic> values) {
     setState(() {
       for (final f in widget.fields) {
@@ -80,6 +91,8 @@ class DynamicLogFormState extends State<DynamicLogForm> {
         final v = values[f.key];
         if (_isTextual(f)) {
           _ctrl[f.key]!.text = v?.toString() ?? '';
+        } else if (f.type == 'multiselect') {
+          _val[f.key] = v is List ? v.map((e) => e.toString()).toList() : <String>[];
         } else {
           _val[f.key] = v;
         }
@@ -116,8 +129,8 @@ class DynamicLogFormState extends State<DynamicLogForm> {
           decoration: InputDecoration(labelText: _label(f), suffixText: f.unit),
           validator: (v) {
             final t = (v ?? '').trim();
-            if (t.isEmpty) return f.required ? 'Required' : _serverErrors[f.key];
-            if (f.type == 'number' && num.tryParse(t) == null) return 'Enter a number';
+            if (t.isEmpty) return f.required ? 'Bắt buộc nhập' : _serverErrors[f.key];
+            if (f.type == 'number' && Format.parse(t) == null) return 'Nhập một số';
             return _serverErrors[f.key];
           },
         );
@@ -127,17 +140,47 @@ class DynamicLogFormState extends State<DynamicLogForm> {
         final current = opts.contains(_val[f.key]) ? _val[f.key] as String : null;
         return DropdownButtonFormField<String>(
           value: current,
+          isExpanded: true,
           decoration: InputDecoration(labelText: _label(f)),
           items: opts.map((o) => DropdownMenuItem(value: o, child: Text(o))).toList(),
           onChanged: (v) => setState(() => _val[f.key] = v),
-          validator: (v) => (f.required && v == null) ? 'Required' : _serverErrors[f.key],
+          validator: (v) => (f.required && v == null) ? 'Bắt buộc chọn' : _serverErrors[f.key],
+        );
+
+      case 'multiselect':
+        final opts = f.options ?? const <String>[];
+        final selected = _val[f.key] as List<String>;
+        return FormField<List<String>>(
+          key: ValueKey('multi_${f.key}_${selected.join('|')}'),
+          initialValue: List<String>.from(selected),
+          validator: (v) => (f.required && (v == null || v.isEmpty)) ? 'Bắt buộc chọn' : _serverErrors[f.key],
+          builder: (state) => InputDecorator(
+            decoration: InputDecoration(labelText: _label(f), errorText: state.errorText),
+            child: Wrap(
+              spacing: 8,
+              children: [
+                for (final o in opts)
+                  FilterChip(
+                    label: Text(o),
+                    selected: selected.contains(o),
+                    onSelected: (on) => setState(() {
+                      if (on) {
+                        selected.add(o);
+                      } else {
+                        selected.remove(o);
+                      }
+                    }),
+                  ),
+              ],
+            ),
+          ),
         );
 
       case 'date':
         return FormField<String>(
           key: ValueKey('date_${f.key}_${_val[f.key]}'),
           initialValue: _val[f.key] as String?,
-          validator: (v) => (f.required && (v == null || v.isEmpty)) ? 'Required' : _serverErrors[f.key],
+          validator: (v) => (f.required && (v == null || v.isEmpty)) ? 'Bắt buộc chọn' : _serverErrors[f.key],
           builder: (state) => InkWell(
             onTap: () async {
               final init = DateTime.tryParse(state.value ?? '') ?? DateTime.now();
@@ -147,9 +190,7 @@ class DynamicLogFormState extends State<DynamicLogForm> {
                 firstDate: DateTime(2000),
                 lastDate: DateTime(2100),
               );
-              if (picked != null) {
-                setState(() => _val[f.key] = picked.toIso8601String().substring(0, 10));
-              }
+              if (picked != null) setState(() => _val[f.key] = Format.date(picked));
             },
             child: InputDecorator(
               decoration: InputDecoration(
@@ -157,7 +198,7 @@ class DynamicLogFormState extends State<DynamicLogForm> {
                 errorText: state.errorText,
                 suffixIcon: const Icon(Icons.calendar_today),
               ),
-              child: Text(state.value ?? 'Select date'),
+              child: Text(state.value ?? 'Chọn ngày'),
             ),
           ),
         );
@@ -171,7 +212,7 @@ class DynamicLogFormState extends State<DynamicLogForm> {
         );
 
       default:
-        return Text('Unsupported field type: ${f.type}');
+        return Text('Loại trường chưa được hỗ trợ: ${f.type}');
     }
   }
 }

@@ -20,9 +20,5 @@ class LandRepository {
   Future<Land> update(int id, Map<String, dynamic> body) async =>
       Land.fromJson(await _api.put('/lands/$id', body) as Map<String, dynamic>);
 
-
-  Future<void> delete(int id) async {
-    await _api.delete('/lands/$id');
-  }
-
+  Future<void> delete(int id) => _api.delete('/lands/$id');
 }
