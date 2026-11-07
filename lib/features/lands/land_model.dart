@@ -5,7 +5,8 @@ class Land {
   final int id;
   final String name;
   final String cropCategory; // short_cycle | perennial_tree
-  final String? cropType;
+  final int? cropId; // crop from the catalog (null for gardens created before the catalog)
+  final String? cropType; // crop name, copied from the catalog by the server
   final double? area;
   final String areaUnit;
   final int? treeCount;
@@ -18,6 +19,7 @@ class Land {
     required this.id,
     required this.name,
     this.cropCategory = 'short_cycle',
+    this.cropId,
     this.cropType,
     this.area,
     this.areaUnit = 'ha',
@@ -32,6 +34,7 @@ class Land {
         id: _toInt(j['id']),
         name: j['name'] as String,
         cropCategory: (j['crop_category'] ?? 'short_cycle') as String,
+        cropId: j['crop_id'] == null ? null : int.tryParse(j['crop_id'].toString()),
         cropType: j['crop_type'] as String?,
         area: _toDouble(j['area']),
         areaUnit: (j['area_unit'] ?? 'ha') as String,
@@ -43,7 +46,7 @@ class Land {
       );
 
   bool get isPerennial => cropCategory == 'perennial_tree';
-  String get categoryLabel => isPerennial ? 'Perennial fruit trees' : 'Short-cycle crops';
+  String get categoryLabel => isPerennial ? 'Cây ăn trái lâu năm' : 'Cây ngắn ngày';
 
   String get areaLabel {
     final a = area;
