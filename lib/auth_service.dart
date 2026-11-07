@@ -4,8 +4,8 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
 
 
-//const String baseUrl = 'http://10.0.2.2/farm_api/public/api.php';
-const String baseUrl = 'http://192.168.1.6/farm_api/public/api.php';
+const String baseUrl = 'http://10.0.2.2/farm_api/public/api.php';
+//const String baseUrl = 'http://10.13.131.14/farm_api/public/api.php';
 
 class AuthService {
   static Future<Map<String, dynamic>> send({

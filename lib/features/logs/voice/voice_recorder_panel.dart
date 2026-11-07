@@ -165,7 +165,7 @@ class _VoiceRecorderPanelState extends State<VoiceRecorderPanel> {
           Row(children: [
             Icon(Icons.mic, color: scheme.primary),
             const SizedBox(width: 8),
-            const Text('Fill by voice', style: TextStyle(fontWeight: FontWeight.bold)),
+            const Text('Nhập bằng giọng nói', style: TextStyle(fontWeight: FontWeight.bold)),
           ]),
           const SizedBox(height: 10),
           ..._controls(scheme),
@@ -187,13 +187,13 @@ class _VoiceRecorderPanelState extends State<VoiceRecorderPanel> {
             FilledButton.icon(
               onPressed: _start,
               icon: const Icon(Icons.mic),
-              label: Text(_last == null ? 'Voice input' : 'Record again'),
+              label: Text(_last == null ? 'Nói vào microphone' : 'Thử lại'),
             ),
             if (_path != null)
               OutlinedButton.icon(
                 onPressed: _submit,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Retry sending'),
+                label: const Text('Thử gửi lại'),
               ),
           ]),
         ];
@@ -205,28 +205,28 @@ class _VoiceRecorderPanelState extends State<VoiceRecorderPanel> {
             Icon(recording ? Icons.fiber_manual_record : Icons.pause_circle_outline,
                 color: recording ? scheme.error : scheme.outline, size: 18),
             const SizedBox(width: 6),
-            Text('${recording ? 'Recording' : 'Paused'}  $_time'),
+            Text('${recording ? 'Đang ghi âm' : 'Đã tạm dừng'}  $_time'),
           ]),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
             OutlinedButton.icon(
               onPressed: recording ? _pause : _resume,
               icon: Icon(recording ? Icons.pause : Icons.play_arrow),
-              label: Text(recording ? 'Pause' : 'Resume'),
+              label: Text(recording ? 'Dừng' : 'Tiếp tục'),
             ),
             FilledButton.icon(
               onPressed: _submit,
               icon: const Icon(Icons.check),
-              label: const Text('Submit'),
+              label: const Text('Xác nhận'),
             ),
-            TextButton(onPressed: _cancel, child: const Text('Cancel')),
+            TextButton(onPressed: _cancel, child: const Text('Hủy')),
           ]),
         ];
       case _Phase.processing:
         return [
           const LinearProgressIndicator(),
           const SizedBox(height: 8),
-          const Text('Recognising speech...'),
+          const Text('Đang ghi âm...'),
         ];
     }
   }
@@ -236,11 +236,11 @@ class _VoiceRecorderPanelState extends State<VoiceRecorderPanel> {
     return [
       const SizedBox(height: 10),
       if (r.transcript.isNotEmpty)
-        Text('Heard: "${r.transcript}"', style: const TextStyle(fontStyle: FontStyle.italic)),
+        Text('Nghe: "${r.transcript}"', style: const TextStyle(fontStyle: FontStyle.italic)),
       const SizedBox(height: 4),
-      Text('${r.values.length} field(s) filled. Please check them below before saving.'),
+      Text('${r.values.length} Các trường đã được điền. Vui lòng kiểm tra lại các trường bên dưới trước khi lưu..'),
       if (r.ignored.isNotEmpty)
-        Text('Not matched: ${r.ignored.join(', ')}',
+        Text('Không khớp: ${r.ignored.join(', ')}',
             style: TextStyle(color: Theme.of(context).colorScheme.error)),
     ];
   }

@@ -91,7 +91,7 @@ class _LandFormScreenState extends State<LandFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_isEdit ? 'Sửa vườn' : 'Thêm vườn')),
+      appBar: AppBar(title: Text(_isEdit ? 'Sửa mảnh đất' : 'Thêm mảnh đất')),
       body: Form(
         key: _formKey,
         child: ListView(

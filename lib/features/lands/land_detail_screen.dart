@@ -52,6 +52,7 @@ class _LandDetailScreenState extends State<LandDetailScreen> {
 
   Future<void> _edit(Land land) async {
     final saved = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => LandFormScreen(land: land)));
+    if (!mounted) return;
     if (saved == true) {
       _changed = true;
       setState(() => _future = _lands.get(widget.landId));
