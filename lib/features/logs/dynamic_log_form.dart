@@ -139,6 +139,7 @@ class DynamicLogFormState extends State<DynamicLogForm> {
         final opts = f.options ?? const <String>[];
         final current = opts.contains(_val[f.key]) ? _val[f.key] as String : null;
         return DropdownButtonFormField<String>(
+          key: ValueKey('sel_${f.key}_$current'),
           value: current,
           isExpanded: true,
           decoration: InputDecoration(labelText: _label(f)),

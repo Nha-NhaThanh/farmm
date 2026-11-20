@@ -63,6 +63,7 @@ class _LogFormScreenState extends State<LogFormScreen> {
   late final _notes = TextEditingController(text: widget.log?.notes ?? '');
   late String _source = widget.log?.inputSource ?? 'manual';
   late String? _transcript = widget.log?.transcript;
+  late Map<String, dynamic> _dynData = Map<String, dynamic>.from(widget.log?.data ?? const {});
   bool _saving = false;
 
   bool get _isEdit => widget.log != null;
@@ -132,18 +133,63 @@ class _LogFormScreenState extends State<LogFormScreen> {
     });
   }
 
-  /// Mô hình giọng nói trả về: điền vào biểu mẫu để người dùng kiểm tra và chỉnh sửa.
+  /// Mô hình giọng nói trả về: điền vào toàn bộ các phần của biểu mẫu.
   void _applyVoice(VoiceResult r) {
+    // 1. Trường chuyên biệt
     _dynKey.currentState?.setValues(r.values);
+
+    // 2. Danh sách vật tư, sản lượng, chi phí
+    if (r.materials.isNotEmpty) {
+      _matKey.currentState?.setFromVoice(r.materials);
+    }
+    if (widget.type.isHarvest && r.harvestLines.isNotEmpty) {
+      _harvestKey.currentState?.setFromVoice(r.harvestLines);
+    }
+    if (r.costs.isNotEmpty) {
+      _costKey.currentState?.setFromVoice(r.costs);
+    }
+
+    // 3. Thông tin chung (ngày, giờ, phạm vi, số nhân công, ghi chú)
+    final c = r.common;
     setState(() {
       _source = 'voice';
       _transcript = r.transcript.isEmpty ? null : r.transcript;
+      _dynData = {..._dynData, ...r.values};
+
       if (r.logDate != null) _date = r.logDate!;
+
+      final parsedTime = _parseTime(c['log_time']?.toString());
+      if (parsedTime != null) _time = parsedTime;
+
+      final sType = c['scope_type']?.toString();
+      if (sType != null && scopeTypeLabels.containsKey(sType)) {
+        _scopeType = sType;
+        if (_scopeUnit.text.trim().isEmpty && _unitHints.containsKey(sType)) {
+          _scopeUnit.text = _unitHints[sType]!;
+        }
+      }
+      if (c['scope_value'] is num) {
+        _scopeValue.text = Format.qty(c['scope_value'] as num);
+      }
+      if (c['scope_unit'] != null) {
+        _scopeUnit.text = c['scope_unit'].toString();
+      }
+      if (c['scope_note'] != null) {
+        _scopeNote.text = c['scope_note'].toString();
+      }
+      if (c['worker_count'] != null) {
+        _workers.text = c['worker_count'].toString();
+      }
+      if (c['personnel_note'] != null) {
+        _personnel.text = c['personnel_note'].toString();
+      }
+      if (c['notes'] != null && _notes.text.trim().isEmpty) {
+        _notes.text = c['notes'].toString();
+      }
     });
   }
 
   Future<void> _save() async {
-    // kiểm tra TẤT CẢ các phần (không dừng ở lỗi đầu tiên) để hiện hết lỗi
     final checks = <bool>[
       _commonKey.currentState?.validate() ?? true,
       _dynKey.currentState?.validate() ?? true,
@@ -178,39 +224,39 @@ class _LogFormScreenState extends State<LogFormScreen> {
       'data': _dynKey.currentState?.collect() ?? <String, dynamic>{},
       'materials': _matKey.currentState?.collect() ?? <Map<String, dynamic>>[],
       'costs': _costKey.currentState?.collect() ?? <Map<String, dynamic>>[],
-      if (widget.type.isHarvest) 'harvest_lines': _harvestKey.currentState?.collect() ?? <Map<String, dynamic>>[],
-      'input_source': _source,
-      if (_transcript != null) 'transcript': _transcript,
+      if (widget.type.isHarvest)
+        'harvest_lines': _harvestKey.currentState?.collect() ?? <Map<String, dynamic>>[],
+    'input_source': _source,
+    if (_transcript != null) 'transcript': _transcript,
     };
 
     setState(() => _saving = true);
     try {
-      final saved = _isEdit
-          ? await _repo.update(widget.log!.id, body)
-          : await _repo.create(widget.landId, body);
+    final saved = _isEdit
+    ? await _repo.update(widget.log!.id, body)
+        : await _repo.create(widget.landId, body);
 
-      // ảnh được tải lên sau khi nhật ký đã có id
-      var failed = 0;
-      for (final x in _photos.pending) {
-        try {
-          await _repo.uploadPhoto(saved.id, x.path);
-        } catch (_) {
-          failed++;
-        }
-      }
-      if (failed > 0) {
-        _snack('Đã lưu nhật ký nhưng $failed ảnh chưa tải lên được. Hãy mở lại nhật ký để thêm ảnh.');
-      }
-      if (mounted) Navigator.pop<int>(context, saved.logYear);
+    var failed = 0;
+    for (final x in _photos.pending) {
+    try {
+    await _repo.uploadPhoto(saved.id, x.path);
+    } catch (_) {
+    failed++;
+    }
+    }
+    if (failed > 0) {
+    _snack('Đã lưu nhật ký nhưng $failed ảnh chưa tải lên được. Hãy mở lại nhật ký để thêm ảnh.');
+    }
+    if (mounted) Navigator.pop<int>(context, saved.logYear);
     } on ApiException catch (e) {
-      _dynKey.currentState?.setServerErrors(e.fieldErrors);
-      final details = e.fieldErrors.entries.take(3).map((x) => '${x.key}: ${x.value}').join('\n');
-      _snack(details.isEmpty ? e.message : '${e.message}\n$details');
+    _dynKey.currentState?.setServerErrors(e.fieldErrors);
+    final details = e.fieldErrors.entries.take(3).map((x) => '${x.key}: ${x.value}').join('\n');
+    _snack(details.isEmpty ? e.message : '${e.message}\n$details');
     } catch (e, st) {
-      debugPrint('Lưu nhật ký thất bại: $e\n$st');
-      _snack('Lỗi: $e');
+    debugPrint('Lưu nhật ký thất bại: $e\n$st');
+    _snack('Lỗi: $e');
     } finally {
-      if (mounted) setState(() => _saving = false);
+    if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -369,51 +415,54 @@ class _LogFormScreenState extends State<LogFormScreen> {
             IconButton(icon: const Icon(Icons.delete_outline), tooltip: 'Xóa nhật ký', onPressed: _delete),
         ],
       ),
-      body: ListView(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        children: [
-          if (SluConfig.enabled) VoiceRecorderPanel(type: type, onResult: _applyVoice),
-          _dateCard(),
-          const SizedBox(height: 12),
-          _scopeAndPeopleCard(),
-          if (type.fields.isNotEmpty) ...[
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (SluConfig.enabled) VoiceRecorderPanel(type: type, onResult: _applyVoice),
+            _dateCard(),
             const SizedBox(height: 12),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Thông tin chi tiết', style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 12),
-                  DynamicLogForm(key: _dynKey, fields: type.fields, initial: widget.log?.data ?? const {}),
-                ]),
+            _scopeAndPeopleCard(),
+            if (type.fields.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('Thông tin chi tiết', style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 12),
+                    DynamicLogForm(key: _dynKey, fields: type.fields, initial: _dynData),
+                  ]),
+                ),
               ),
-            ),
-          ],
-          const SizedBox(height: 12),
-          MaterialsEditor(key: _matKey, initial: widget.log?.materials ?? const [], required: type.materialsRequired),
-          if (type.isHarvest) ...[
+            ],
             const SizedBox(height: 12),
-            HarvestLinesEditor(key: _harvestKey, initial: widget.log?.harvestLines ?? const []),
+            MaterialsEditor(key: _matKey, initial: widget.log?.materials ?? const [], required: type.materialsRequired),
+            if (type.isHarvest) ...[
+              const SizedBox(height: 12),
+              HarvestLinesEditor(key: _harvestKey, initial: widget.log?.harvestLines ?? const []),
+            ],
+            const SizedBox(height: 12),
+            CostsEditor(key: _costKey, initial: widget.log?.costs ?? const []),
+            const SizedBox(height: 12),
+            PhotoSection(controller: _photos, existing: widget.log?.attachments ?? const []),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _notes,
+              maxLines: 4,
+              decoration: const InputDecoration(labelText: 'Ghi chú', alignLabelWithHint: true, border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: _saving ? null : _save,
+              child: _saving
+                  ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Text('Lưu'),
+            ),
+            const SizedBox(height: 24),
           ],
-          const SizedBox(height: 12),
-          CostsEditor(key: _costKey, initial: widget.log?.costs ?? const []),
-          const SizedBox(height: 12),
-          PhotoSection(controller: _photos, existing: widget.log?.attachments ?? const []),
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: _notes,
-            maxLines: 4,
-            decoration: const InputDecoration(labelText: 'Ghi chú', alignLabelWithHint: true, border: OutlineInputBorder()),
-          ),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: _saving ? null : _save,
-            child: _saving
-                ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Text('Lưu'),
-          ),
-          const SizedBox(height: 24),
-        ],
+        ),
       ),
     );
   }

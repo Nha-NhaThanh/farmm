@@ -107,6 +107,7 @@ class MaterialsEditor extends StatefulWidget {
 
   @override
   State<MaterialsEditor> createState() => MaterialsEditorState();
+
 }
 
 class MaterialsEditorState extends State<MaterialsEditor> {
@@ -127,6 +128,35 @@ class MaterialsEditorState extends State<MaterialsEditor> {
       r.dispose();
     }
     super.dispose();
+  }
+  void setFromVoice(List<Map<String, dynamic>> items) {
+    if (items.isEmpty) return;
+
+    setState(() {
+      for (final item in items) {
+        final row = _MatRow();
+
+        row.name.text = (item['name'] ?? item['material_name'] ?? '').toString();
+        row.details.text =
+            (item['details'] ?? item['description'] ?? '').toString();
+
+        final quantity = item['quantity'] ?? item['qty'];
+        if (quantity != null) {
+          row.qty.text = quantity.toString();
+        }
+
+        row.unit.text = (item['unit'] ?? '').toString();
+
+        final cost = item['cost'] ?? item['amount'];
+        if (cost != null) {
+          row.cost.text = cost.toString();
+        }
+
+        _rows.add(row);
+      }
+
+      _error = null;
+    });
   }
 
   bool validate() {
@@ -267,7 +297,35 @@ class CostsEditorState extends State<CostsEditor> {
     }
     super.dispose();
   }
+  void setFromVoice(List<Map<String, dynamic>> items) {
+    if (items.isEmpty) return;
 
+    setState(() {
+      for (final item in items) {
+        final row = _CostRow();
+
+        final category = (item['category'] ?? 'other').toString();
+
+        row.category = costCategoryLabels.containsKey(category)
+            ? category
+            : 'other';
+
+        row.desc.text = (
+            item['description'] ??
+                item['name'] ??
+                item['desc'] ??
+                ''
+        ).toString();
+
+        final amount = item['amount'] ?? item['cost'];
+        if (amount != null) {
+          row.amount.text = amount.toString();
+        }
+
+        _rows.add(row);
+      }
+    });
+  }
   bool validate() => _formKey.currentState?.validate() ?? false;
 
   List<Map<String, dynamic>> collect() => _rows
@@ -393,7 +451,42 @@ class HarvestLinesEditorState extends State<HarvestLinesEditor> {
     }
     super.dispose();
   }
+  void setFromVoice(List<Map<String, dynamic>> items) {
+    if (items.isEmpty) return;
 
+    setState(() {
+      for (final item in items) {
+        final row = _HarvestRow();
+
+        row.grade.text = (
+            item['grade_name'] ??
+                item['grade'] ??
+                item['name'] ??
+                ''
+        ).toString();
+
+        final kind = (item['kind'] ?? 'standard').toString();
+
+        row.kind = harvestKindLabels.containsKey(kind)
+            ? kind
+            : 'standard';
+
+        final quantity = item['quantity'] ?? item['qty'];
+        if (quantity != null) {
+          row.qty.text = quantity.toString();
+        }
+
+        final unit = item['unit'];
+        if (unit != null && unit.toString().trim().isNotEmpty) {
+          row.unit.text = unit.toString();
+        }
+
+        _rows.add(row);
+      }
+
+      _error = null;
+    });
+  }
   bool validate() {
     final formOk = _formKey.currentState?.validate() ?? false;
     final err = _rows.every((r) => r.blank) ? 'Cần ít nhất một dòng sản lượng' : null;
